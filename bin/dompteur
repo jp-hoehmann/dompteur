@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+
+#
+# Make bear.app do cool tricks.
+#
+# This script will run an array of plugins from its library against bear's
+# collection of notes. The notes will be provided as a JSON-array on stdin and
+# commands in the form of x-callback-urls will be accepted one per line on
+# stdout.  Individual plugins can be deactivated by setting -x.
+#
+
+# Library of plugins.
+lib=$HOME/.local/lib/dompteur
+
+# API token for Bear.app.
+token=XXXXXX-XXXXXX-XXXXXX
+
+for i in $lib/*
+do
+    [[ -x $i ]] \
+        || continue
+    {
+        echo "["
+        for j in $(
+            xcall -url "bear://x-callback-url/search?token=$token&show_window=no" \
+                | perl -n0x2c -e 'print "$1\n" if /\\"identifier\\":\\"([0-9A-F-]+)\\"/'
+        )
+        do
+            ((x++)) && echo ","
+            xcall -url "bear://x-callback-url/open-note?id=$j&show_window=no" \
+                || break
+        done \
+            || continue
+        echo "]"
+    } \
+        | $i \
+        | tr '\n' '\0' \
+        | xargs -0n1 xcall -url \
+        > /dev/null \
+        || echo >&2 "WARNING: Encountered an error while processing \`$i\`. Resuming next!"
+done
