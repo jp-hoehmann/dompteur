@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 
 #
+# Copyright (c) 2026.
+# Jean-Pierre Höhmann
+# All rights reserved.
+#
+
+#
 # Make bear.app do cool tricks.
 #
 # This script will run an array of plugins from its library against bear's
